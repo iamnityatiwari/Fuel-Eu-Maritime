@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Route {
+  id               String   @id @default(uuid())
+  routeId          String   @unique
+  vesselType       String
+  fuelType         String
+  year             Int
+  ghgIntensity     Float
+  fuelConsumption  Float
+  distance         Float
+  totalEmissions   Float
+  isBaseline       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("routes")
+}
+
+model ComplianceBalance {
+  id        String   @id @default(uuid())
+  shipId    String
+  year      Int
+  cbBefore  Float
+  applied   Float
+  cbAfter   Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shipId, year])
+  @@map("compliance_balances")
+}
+
+model BankRecord {
+  id        String   @id @default(uuid())
+  shipId    String
+  year      Int
+  amount    Float
+  type      String   // 'BANK' or 'APPLY'
+  createdAt DateTime @default(now())
+
+  @@map("bank_records")
+}
+
+model Pool {
+  id        String   @id @default(uuid())
+  year      Int
+  createdAt DateTime @default(now())
+  members   PoolMember[]
+
+  @@map("pools")
+}
+
+model PoolMember {
+  id        String   @id @default(uuid())
+  poolId    String
+  pool      Pool     @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  shipId    String
+  cbBefore  Float
+  cbAfter   Float
+
+  @@map("pool_members")
+}
